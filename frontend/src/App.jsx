@@ -1,7 +1,9 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
+import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom'
+import { useEffect } from 'react'
 import { Toaster } from 'react-hot-toast'
 import { AuthProvider } from './context/AuthContext'
 import { ThemeProvider } from './context/ThemeContext'
+import { initializeAnalytics, trackPageView } from './services/analytics'
 
 // Pages
 import Home from './pages/Home'
@@ -20,11 +22,26 @@ import NotFound from './pages/NotFound'
 import Navbar from './components/layout/Navbar'
 import ProtectedRoute from './components/auth/ProtectedRoute'
 
+function AnalyticsTracker() {
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    initializeAnalytics()
+  }, [])
+
+  useEffect(() => {
+    trackPageView(pathname)
+  }, [pathname])
+
+  return null
+}
+
 function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
         <Router>
+          <AnalyticsTracker />
           <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
             <Navbar />
             <Routes>

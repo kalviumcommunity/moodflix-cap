@@ -117,7 +117,10 @@ cp .env.example .env
 4. Configure environment variables in `.env`:
 ```env
 VITE_API_URL=http://localhost:5000/api
+VITE_GA_MEASUREMENT_ID=G-XXXXXXXXXX
 ```
+
+The Google Analytics measurement ID is optional. When configured, MoodFlix sends one page-view event for each in-app route; query parameters and user IDs are not sent. Add an appropriate privacy notice and obtain any consent required for your users and jurisdiction.
 
 5. Start the development server:
 ```bash
