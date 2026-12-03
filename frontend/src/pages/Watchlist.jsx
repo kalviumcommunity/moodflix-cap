@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { watchlistService } from '../services/api'
+import { trackInteraction } from '../services/analytics'
 import { motion } from 'framer-motion'
 import toast from 'react-hot-toast'
 import { FiTrash2, FiCheck } from 'react-icons/fi'
@@ -29,6 +30,7 @@ const Watchlist = () => {
     try {
       await watchlistService.removeFromWatchlist(id)
       setWatchlist(watchlist.filter(item => item._id !== id))
+      trackInteraction('watchlist_item_removed')
       toast.success('Removed from watchlist')
     } catch (error) {
       toast.error('Failed to remove from watchlist')
@@ -43,6 +45,7 @@ const Watchlist = () => {
           item._id === id ? { ...item, watched: !watched } : item
         )
       )
+      trackInteraction('watch_status_changed')
       toast.success(watched ? 'Marked as unwatched' : 'Marked as watched')
     } catch (error) {
       toast.error('Failed to update status')
