@@ -1,8 +1,19 @@
 const measurementId = import.meta.env.VITE_GA_MEASUREMENT_ID
+const interactionEvents = new Set([
+  'recommendations_loaded',
+  'watchlist_item_added',
+  'watchlist_item_removed',
+  'movie_rating_saved',
+  'watch_status_changed',
+])
 let lastPagePath
 
+function isAnalyticsEnabled() {
+  return Boolean(measurementId) && navigator.doNotTrack !== '1'
+}
+
 export function initializeAnalytics() {
-  if (!measurementId || window.gtag) {
+  if (!isAnalyticsEnabled() || window.gtag) {
     return
   }
 
@@ -16,11 +27,15 @@ export function initializeAnalytics() {
     window.dataLayer.push(arguments)
   }
   window.gtag('js', new Date())
-  window.gtag('config', measurementId, { send_page_view: false })
+  window.gtag('config', measurementId, {
+    send_page_view: false,
+    allow_google_signals: false,
+    allow_ad_personalization_signals: false,
+  })
 }
 
 export function trackPageView(pathname) {
-  if (!measurementId || typeof window.gtag !== 'function' || pathname === lastPagePath) {
+  if (!isAnalyticsEnabled() || typeof window.gtag !== 'function' || pathname === lastPagePath) {
     return
   }
 
@@ -29,4 +44,16 @@ export function trackPageView(pathname) {
     page_location: `${window.location.origin}${pathname}`,
     page_title: document.title,
   })
+}
+
+export function trackInteraction(eventName) {
+  if (
+    !isAnalyticsEnabled() ||
+    typeof window.gtag !== 'function' ||
+    !interactionEvents.has(eventName)
+  ) {
+    return
+  }
+
+  window.gtag('event', eventName)
 }

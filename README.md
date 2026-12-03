@@ -120,7 +120,9 @@ VITE_API_URL=http://localhost:5000/api
 VITE_GA_MEASUREMENT_ID=G-XXXXXXXXXX
 ```
 
-The Google Analytics measurement ID is optional. When configured, MoodFlix sends one page-view event for each in-app route; query parameters and user IDs are not sent. Add an appropriate privacy notice and obtain any consent required for your users and jurisdiction.
+The Google Analytics measurement ID is optional. When configured, MoodFlix sends one page-view event for each in-app route and fixed interaction events after successful recommendation, watchlist, rating, and watched-status actions. Query parameters, moods, movie IDs, and account identifiers are not sent. Tracking is disabled when the browser's Do Not Track setting is enabled, and Google Signals/ad personalization are disabled. Add an appropriate privacy notice and obtain any consent required for your users and jurisdiction.
+
+GA4's active-user and event-user metrics use pseudonymous browser/device identifiers; they do not prove that each identifier represents a different person. See [ANALYTICS_EVIDENCE_GUIDE.md](./ANALYTICS_EVIDENCE_GUIDE.md) for reporting steps and an accurate walkthrough outline. Actual user counts and recording evidence must come from real production usage.
 
 5. Start the development server:
 ```bash

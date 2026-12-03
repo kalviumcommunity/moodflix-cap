@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useSearchParams, Link } from 'react-router-dom'
 import { movieService } from '../services/api'
+import { trackInteraction } from '../services/analytics'
 import { motion } from 'framer-motion'
 import toast from 'react-hot-toast'
 import { FiFilter, FiX } from 'react-icons/fi'
@@ -37,6 +38,7 @@ const Recommendations = () => {
       )
       setMovies(response.data.movies)
       setTotalPages(response.data.totalPages)
+      trackInteraction('recommendations_loaded')
     } catch (error) {
       toast.error('Failed to fetch recommendations')
       console.error('Error:', error)

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useParams } from 'react-router-dom'
 import { movieService, watchlistService, ratingService } from '../services/api'
+import { trackInteraction } from '../services/analytics'
 import { motion } from 'framer-motion'
 import toast from 'react-hot-toast'
 import { FiStar, FiHeart } from 'react-icons/fi'
@@ -71,11 +72,13 @@ const MovieDetails = () => {
         if (item) {
           await watchlistService.removeFromWatchlist(item._id)
           setInWatchlist(false)
+          trackInteraction('watchlist_item_removed')
           toast.success('Removed from watchlist')
         }
       } else {
         await watchlistService.addToWatchlist(id)
         setInWatchlist(true)
+        trackInteraction('watchlist_item_added')
         toast.success('Added to watchlist')
       }
     } catch (error) {
@@ -88,6 +91,7 @@ const MovieDetails = () => {
     try {
       await ratingService.addRating(id, value)
       setRating(value)
+      trackInteraction('movie_rating_saved')
       toast.success('Rating saved')
     } catch (error) {
       toast.error(error.response?.data?.message || 'Failed to save rating')
