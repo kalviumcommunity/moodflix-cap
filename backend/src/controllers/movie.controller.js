@@ -20,6 +20,21 @@ const moodToGenres = {
   energetic: [28, 35] // Action, Comedy
 };
 
+const recommendationSortOptions = [
+  'popularity.desc',
+  'vote_average.desc',
+  'release_date.desc',
+  'release_date.asc'
+];
+
+const isInvalidRating = (value) => {
+  if (value === undefined) return false;
+  if (typeof value !== 'string' || value.trim() === '') return true;
+
+  const rating = Number(value);
+  return !Number.isFinite(rating) || rating < 0 || rating > 10;
+};
+
 /**
  * @desc    Get mood-based movie recommendations
  * @route   GET /api/movies/recommend
@@ -36,6 +51,59 @@ export const getRecommendations = async (req, res, next) => {
       });
     }
 
+    if (isInvalidRating(minRating)) {
+      return res.status(400).json({
+        success: false,
+        message: 'minRating must be a number between 0 and 10'
+      });
+    }
+
+    if (isInvalidRating(maxRating)) {
+      return res.status(400).json({
+        success: false,
+        message: 'maxRating must be a number between 0 and 10'
+      });
+    }
+
+    const minRatingValue = minRating === undefined ? undefined : Number(minRating);
+    const maxRatingValue = maxRating === undefined ? undefined : Number(maxRating);
+    if (
+      minRatingValue !== undefined &&
+      maxRatingValue !== undefined &&
+      minRatingValue > maxRatingValue
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: 'minRating cannot be greater than maxRating'
+      });
+    }
+
+    const currentYear = new Date().getFullYear();
+    if (
+      year !== undefined &&
+      (
+        typeof year !== 'string' ||
+        !/^\d{4}$/.test(year) ||
+        Number(year) < 1900 ||
+        Number(year) > currentYear
+      )
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: `year must be an integer between 1900 and ${currentYear}`
+      });
+    }
+
+    if (sortBy !== undefined && (
+      typeof sortBy !== 'string' ||
+      !recommendationSortOptions.includes(sortBy)
+    )) {
+      return res.status(400).json({
+        success: false,
+        message: `sortBy must be one of: ${recommendationSortOptions.join(', ')}`
+      });
+    }
+
     // Determine which mood to use (prefer desiredMood)
     const mood = desiredMood || currentMood;
     const genres = moodToGenres[mood.toLowerCase()] || moodToGenres.happy;
@@ -49,19 +117,19 @@ export const getRecommendations = async (req, res, next) => {
     };
 
     // Add rating filters
-    if (minRating) {
-      tmdbParams['vote_average.gte'] = parseFloat(minRating);
+    if (minRatingValue !== undefined) {
+      tmdbParams['vote_average.gte'] = minRatingValue;
     } else {
       tmdbParams['vote_average.gte'] = 6.0; // Default minimum
     }
 
-    if (maxRating) {
-      tmdbParams['vote_average.lte'] = parseFloat(maxRating);
+    if (maxRatingValue !== undefined) {
+      tmdbParams['vote_average.lte'] = maxRatingValue;
     }
 
     // Add year filter
     if (year) {
-      const yearInt = parseInt(year);
+      const yearInt = Number(year);
       tmdbParams['primary_release_date.gte'] = `${yearInt}-01-01`;
       tmdbParams['primary_release_date.lte'] = `${yearInt}-12-31`;
     }
