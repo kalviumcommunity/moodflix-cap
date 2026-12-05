@@ -2,13 +2,13 @@ import { useState, useEffect } from 'react'
 import { useSearchParams, Link } from 'react-router-dom'
 import { movieService } from '../services/api'
 import { motion } from 'framer-motion'
-import toast from 'react-hot-toast'
 import { FiFilter, FiX } from 'react-icons/fi'
 
 const Recommendations = () => {
   const [searchParams] = useSearchParams()
   const [movies, setMovies] = useState([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const [page, setPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
   const [showFilters, setShowFilters] = useState(false)
@@ -28,6 +28,7 @@ const Recommendations = () => {
 
   const fetchRecommendations = async () => {
     setLoading(true)
+    setError('')
     try {
       const response = await movieService.getRecommendations(
         currentMood,
@@ -38,8 +39,8 @@ const Recommendations = () => {
       setMovies(response.data.movies)
       setTotalPages(response.data.totalPages)
     } catch (error) {
-      toast.error('Failed to fetch recommendations')
       console.error('Error:', error)
+      setError('Unable to load recommendations. Please try again.')
     } finally {
       setLoading(false)
     }
@@ -177,7 +178,17 @@ const Recommendations = () => {
           </motion.div>
         )}
 
-        {movies.length === 0 ? (
+        {error ? (
+          <div role="alert" className="text-center py-12">
+            <p className="mb-4 text-gray-600 dark:text-gray-400">{error}</p>
+            <button
+              onClick={fetchRecommendations}
+              className="btn-primary px-6 py-2"
+            >
+              Retry
+            </button>
+          </div>
+        ) : movies.length === 0 ? (
           <div className="text-center py-12">
             <p className="text-gray-600 dark:text-gray-400">
               No recommendations found. Try selecting different moods.
