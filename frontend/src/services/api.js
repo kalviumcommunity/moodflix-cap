@@ -39,6 +39,10 @@ export const authService = {
 
 // Movie service
 export const movieService = {
+  detectMood: (text) => {
+    return api.post('/movies/mood-chat', { text })
+  },
+
   getRecommendations: (currentMood, desiredMood, page = 1, filters = {}) => {
     const params = {
       currentMood,

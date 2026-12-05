@@ -1,5 +1,6 @@
 import axios from 'axios';
 import Movie from '../models/Movie.model.js';
+import { detectMood as detectMoodWithLangChain } from '../services/moodChain.js';
 
 const TMDB_BASE_URL = process.env.TMDB_BASE_URL || 'https://api.themoviedb.org/3';
 const TMDB_API_KEY = process.env.TMDB_API_KEY;
@@ -18,6 +19,39 @@ const moodToGenres = {
   adventurous: [12, 28], // Adventure, Action
   thoughtful: [99, 18], // Documentary, Drama
   energetic: [28, 35] // Action, Comedy
+};
+
+/**
+ * @desc    Detect a mood from free-form text
+ * @route   POST /api/movies/mood-chat
+ * @access  Private
+ */
+export const detectMood = async (req, res, next) => {
+  try {
+    const { text } = req.body;
+
+    if (
+      typeof text !== 'string' ||
+      [...text].length < 1 ||
+      [...text].length > 500 ||
+      !text.trim()
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide text between 1 and 500 characters'
+      });
+    }
+
+    const result = await detectMoodWithLangChain(text.trim());
+
+    res.status(200).json({
+      success: true,
+      mood: result.mood,
+      reason: result.reason
+    });
+  } catch (error) {
+    next(error);
+  }
 };
 
 /**
